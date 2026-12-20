@@ -44,7 +44,7 @@ To give your sandbox tool GitHub access through this tool, follow the [caller co
 
 ## Development
 
-`make build`, `make test` and `make vet`. `make keychain-test` exercises the macOS keychain code. `make e2e` runs the end-to-end tests against fakes of `sbx`, ghtkn, `op` and GitHub inside a macOS `sandbox-exec` profile; it needs `SGT_E2E_ROOT` set to an existing 0700 directory for its temporary homes (see `test/e2e/doc.go`). Contributors and coding agents: see [AGENTS.md](AGENTS.md).
+`make build`, `make test` and `make vet`. `make keychain-test` exercises the macOS keychain code with real throwaway keychain files; it is not run in CI because it failed on the GitHub-hosted `macos-15` runner (cause not yet known, see the backlog), so run it locally after changing that code. `make e2e` runs the end-to-end tests against fakes of `sbx`, ghtkn, `op` and GitHub inside a macOS `sandbox-exec` profile; it needs `SGT_E2E_ROOT` set to an existing 0700 directory for its temporary homes (see `test/e2e/doc.go`). Contributors and coding agents: see [AGENTS.md](AGENTS.md).
 
 ## Contributing and security
 

@@ -43,6 +43,10 @@ What is not built yet. [docs/SPEC.md](docs/SPEC.md) is the contract; items here 
 - **GitHub Enterprise (GHE.com, GHES).** The GitHub instance would be configured per account boundary and bound with the account and installation IDs; REST calls, device flow, git and `gh` must all use that instance. Injection for other hosts is unverified with `sbx` (observed only for `github.com` and `api.github.com`); probe fetch, push and `gh` before designing.
 - **GitLab.** GitLab can create project access tokens with scopes, role and expiry through its API, but that needs a personal access token. To settle first: who holds that minting credential; whether a project bot identity is acceptable for attribution; how a proxy injects the token.
 
+## Continuous integration
+
+- **Keychain tests on hosted runners.** `make keychain-test` fails on GitHub-hosted `macos-15` runners (the empty-password check fires on keychains the tests create with a password, and the typed-password path exits 2); it passes on a logged-in Mac. Find out why (no login session, an older macOS, the runner's security settings), then run it in CI or on a self-hosted Mac.
+
 ## Deferred proposals
 
 Each would go beyond what SPEC requires today. None is a defect; each needs a SPEC change or a decision before it is built.
