@@ -1,0 +1,8 @@
+# build output
+/bin/
+/dist/
+/test/e2e/bin/
+# local configuration and secrets: never commit
+*.yaml.local
+.env
+*.keychain-db

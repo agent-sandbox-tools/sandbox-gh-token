@@ -1,0 +1,24 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+      - run: go mod verify
+      - run: go vet ./...
+      - run: make test
+      - run: make keychain-test
+      - name: e2e base folder
+        run: |
+          mkdir -m 0700 "$HOME/sgt-e2e"
+          echo "SGT_E2E_ROOT=$HOME/sgt-e2e" >> "$GITHUB_ENV"
+      - run: make e2e

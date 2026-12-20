@@ -1,0 +1,21 @@
+# Example domain configuration. Copy it to ~/.config/sandbox-gh-token/<domain>.yaml
+# (mode 0600; the file name equals `domain`) and replace every placeholder.
+# Nothing in this file is secret: the client secret is read from the vault
+# reference by `setup`. Keys and rules: docs/INSTALL.md, docs/SPEC.md § 9.1.
+domain: work
+roles: [interactive]
+secret_source:
+  type: 1password
+  account: example.1password.com
+# Optional: an item only you can read. Omit it to type the keychain password at unlock.
+keychain_password_ref: op://example-private/example-item/keychain-password
+accounts:
+  - login: example-org            # GitHub organization or user that owns the repositories
+    id: 1000001                   # its numeric ID: gh api users/example-org --jq .id
+    interactive:
+      ghtkn_app: example-org-sandboxes
+      client_id: Iv23liEXAMPLE
+      client_secret_ref: op://example-vault/example-org-sandboxes/credential
+      installation_id: 11111111
+      user_id: 7654321            # your numeric GitHub user ID: gh api user --jq .id
+      allow: { example-org/backend: pr, example-org/ios: pr, example-org/android: pr }
