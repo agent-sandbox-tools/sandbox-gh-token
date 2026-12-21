@@ -156,9 +156,9 @@ The sandbox tool must keep this order; the tool enforces the parts it can. [call
 **Create (profile `read`, `push` or `pr`):**
 
 1. Check that no binding holds the name: `sandbox-gh-token status --sandbox S` (exit 0 "free", or 3 with the holding binding). Never create a sandbox under a held name. Every new binding, also one registered on an existing sandbox, uses a sandbox name never used before on this Mac (F16); `status` reports only whether a binding holds the name, not whether it was used, and this tool keeps no list of used names, so the sandbox tool supplies fresh names. A resume or a retry of the identical `register` by the current holder keeps the name.
-2. Create the sandbox with GitHub hosts **not** allowed (deny-all egress, or GitHub hosts explicitly blocked).
+2. Create the sandbox with GitHub hosts **not** reachable (deny-all egress, or GitHub hosts explicitly blocked), and with no rule that covers them, such as a wildcard. A covering rule limited to HTTP methods or paths lets matching requests through although `sbx policy check network` answers `allowed: false` for the host (then with `deny_kind: authorization_required`; observed on `sbx` 0.57.0). Blocked means that the check answers `allowed: false` with `deny_kind` `implicit` or `explicit` for both hosts.
 3. `register` (§ 6.4) with the domain, the sandbox, one `--repo` per member of the set, the kind and the one profile. It checks that no global `github` secret exists, registers and verifies the sandbox-scoped secret, and returns the binding ID. If the reply is lost, the identical call (same sandbox, same set in any order, same kind and profile) resumes the binding and prints its ID. The sandbox tool stores the binding ID in **host-side** metadata (not in the VM), so close works when the VM is unavailable.
-4. Only then allow `github.com` and `api.github.com` for the sandbox, then provision (clone every member). Inside the VM: no token, no git credential helper; `GH_TOKEN` keeps `sbx`'s placeholder; the git identity is the person's (G4).
+4. Only then allow `github.com` and `api.github.com` for the sandbox, then provision (clone every member). A rule that also covers GitHub (for example GET and HEAD to any host, for reading the web) may be added for the sandbox at this point and no earlier, if the sandbox tool recorded it host-side before creating the sandbox and removes it, like the GitHub rules, before every retry. Inside the VM: no token, no git credential helper; `GH_TOKEN` keeps `sbx`'s placeholder; the git identity is the person's (G4).
 
 Only exit 0 lets creation continue. Any other exit leaves GitHub blocked; the sandbox tool shows the message. Exit 3 for a public repository carries the hint to use a fine-grained PAT for that sandbox instead; that path is the sandbox tool's matter, outside this tool, and the sandbox then holds a credential.
 
@@ -172,7 +172,7 @@ Only exit 0 lets creation continue. Any other exit leaves GitHub blocked; the sa
 2. Stop the sandbox.
 3. `close` (§ 6.4), then remove the sandbox. The sandbox tool does not create a sandbox under the same name before `close` has succeeded, and a later binding uses a new name anyway (step 1 of Create, F16).
 
-**Retries** of provisioning follow the same order: GitHub hosts are allowed only while the binding is `active`.
+**Retries** of provisioning follow the same order: the GitHub rules, and a rule that covers GitHub, are removed before the retry's `register` and added again only after its exit 0.
 
 The sandbox tool is the only program that creates and removes sandboxes on the host; a sandbox made by hand under a held name in the moment between this tool's identity check and its name-based `sbx` call is a residual risk accepted for v1 (§ 16, O4).
 
