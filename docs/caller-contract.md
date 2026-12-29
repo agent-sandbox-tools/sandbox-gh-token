@@ -71,6 +71,11 @@ The sandbox tool checks, **before creating a sandbox and before every change of 
 
 `register` and `doctor` check what `sbx` reports, but only the sandbox tool sees a sandbox before it exists or while its mounts change. Test it in the sandbox tool's harness: both state-directory directions, on creation, on a mount change and on a working-directory change with unchanged mounts (or, for a tool that has no such operation, that it passes no host mount or working directory and refuses such inputs).
 
+## Reach of the credential
+
+- **Containers inside the sandbox** do not get the credential by themselves: `sbx` injects it only into requests that go through its proxy, and a container started in the VM with a plain `docker run` had neither the VM's proxy setting nor the proxy's CA certificate (observed on `sbx` 0.57.0). Its requests reached GitHub without the credential: public repositories worked, private ones failed. A container that needs a private repository has to send its requests through the proxy and trust its certificate; what worked was passing the VM's `HTTPS_PROXY` value and mounting the VM's CA bundle (`/etc/ssl/certs/ca-certificates.crt`) as the container's CA file. Its requests then carried the binding's token like the VM's own (SPEC F1).
+- **Tags.** A `push` or `pr` binding can create and delete tags as well as branches (SPEC F17, § 7.1). If a repository's release or deployment workflow starts on a tag, say so to whoever allows that repository for sandboxes; restricting tags is done in the repository (for example a tag ruleset), not here.
+
 ## Never
 
 - A GitHub credential in the VM (G1): not in its environment, git config, `gh` config or files. No fallback to a PAT or `gh auth token` for a sandbox with a binding (S-4).
